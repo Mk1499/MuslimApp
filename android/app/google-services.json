@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "218596465462",
+    "project_id": "muslimmap-4728e",
+    "storage_bucket": "muslimmap-4728e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:218596465462:android:5b1657428b3fafcc643197",
+        "android_client_info": {
+          "package_name": "com.muslimapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBTNyv44ujC9Qq8KkvBdSFzAeFNuF3BkvI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -12,6 +12,7 @@ import LatestVideos from '@/features/media/screens/LatestVideos/LatestVideos.scr
 import TopVideos from '@/features/media/screens/TopVideos/TopVideos.screen';
 import PlaylistDetails from '@/features/media/screens/PlaylistDetails/PlaylistDetails.screen';
 import { VideoPlaylist } from '@/types/media.types';
+import FavoriteVideos from '@/features/media/screens/FavoriteVideos/FavoriteVideos.screen';
 
 const Stack = createNativeStackNavigator<MediaStackParamList>();
 
@@ -39,6 +40,7 @@ export default function MediaStack() {
         name={ScreenNames.PlaylistDetails}
         component={PlaylistDetails}
       />
+      <Stack.Screen name={ScreenNames.FavoriteVideos} component={FavoriteVideos} />
     </Stack.Navigator>
   );
 }
@@ -57,4 +59,5 @@ export type MediaStackParamList = {
     playlistId: string;
     playlist: VideoPlaylist;
   };
+  [ScreenNames.FavoriteVideos]: undefined;
 };

@@ -17,6 +17,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import AccordionItem from '@/components/common/AccordionItem/AccordionItem.comp';
 import moment from 'moment';
 import 'moment/locale/ar';
+import { useMediaLibraryStore } from '@/store/useMediaLibraryStore';
 
 export default function VideoDetails() {
   const theme = useTheme();
@@ -36,6 +37,8 @@ export default function VideoDetails() {
     : '';
   const isDescExpanded = useSharedValue(false);
   const { likes, dislikes } = video ?? {};
+  const isFavorite = useMediaLibraryStore(state => Boolean(state.favorites[video._id]));
+  const toggleFavorite = useMediaLibraryStore(state => state.toggleFavorite);
 
   return (
     <Screen
@@ -56,7 +59,7 @@ export default function VideoDetails() {
           <AppText variant="subtitle">{t('media.video')}</AppText>
           <View style={styles.topBarSpacer} />
         </View>
-        <YTPlayer videoId={video.youtubeVideoId} id={video._id} />
+        <YTPlayer videoId={video.youtubeVideoId} id={video._id} video={video} />
       </View>
 
       <View style={styles.videoInfo}>
@@ -74,6 +77,15 @@ export default function VideoDetails() {
             {video.title}
           </AppText>
         </Pressable>
+        <AppTouchable
+          variant="ghost"
+          onPress={() => toggleFavorite(video)}
+          style={{ alignSelf: 'flex-start', marginTop: 8 }}
+        >
+          <AppText style={{ color: theme.text.brand }}>
+            {isFavorite ? `♥ ${t('media.removeFavorite')}` : `♡ ${t('media.addFavorite')}`}
+          </AppText>
+        </AppTouchable>
         {!!video.description && (
           <AccordionItem
             viewKey={'desc' + video?._id}

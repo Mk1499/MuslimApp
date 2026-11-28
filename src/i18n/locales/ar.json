@@ -307,7 +307,14 @@
     "relatedError": "تعذر تحميل الفيديوهات ذات الصلة.",
     "playlists": "قوائم التشغيل",
     "noPlaylists": "لا توجد قوائم تشغيل منشورة.",
-    "playlistVideos": "فيديوهات قائمة التشغيل"
+    "playlistVideos": "فيديوهات قائمة التشغيل",
+    "favorites": "الفيديوهات المفضلة",
+    "noFavorites": "لم تضف أي فيديو إلى المفضلة بعد.",
+    "addFavorite": "إضافة إلى المفضلة",
+    "removeFavorite": "إزالة من المفضلة",
+    "viewFavorites": "عرض الفيديوهات المفضلة",
+    "continueWatching": "متابعة المشاهدة",
+    "watchedProgress": "تمت مشاهدة {{percent}}٪"
   },
   "appMessages": {
     "networkRequired": "مطلوب اتصال بالإنترنت",

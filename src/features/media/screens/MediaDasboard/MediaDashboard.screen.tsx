@@ -15,6 +15,7 @@ import { RootStackParamList } from '@/navigation/types';
 import SearchInput from '@/components/common/SearchInput/SearchInput.comp';
 import { useAppStore } from '@/store/useAppStore';
 import NetworkFail from '@/components/common/NetworkFail/NetworkFail.comp';
+import { useMediaLibraryStore } from '@/store/useMediaLibraryStore';
 
 export default function MediaDashboardScreen() {
   const theme = useTheme();
@@ -25,6 +26,8 @@ export default function MediaDashboardScreen() {
     useNavigation<NavigationProp<RootStackParamList, StackNames.MediaStack>>();
   const [searchQuery, setSearchQuery] = React.useState('');
   const { isInternetConnected } = useAppStore();
+  const history = useMediaLibraryStore(state => state.history);
+  const latestWatched = Object.values(history).sort((a, b) => b.lastPlayedAt - a.lastPlayedAt)[0];
 
   const { data, isError, isLoading, refetch, isRefetching } =
     useMediaDashboardQueries();
@@ -87,10 +90,37 @@ export default function MediaDashboardScreen() {
     );
   }
 
+  const localMediaSections = (
+    <>
+      {latestWatched && (
+        <View style={styles.section}>
+          <View style={styles.sectionHead}>
+            <AppText variant="subtitle" style={styles.sectionTitle}>{t('media.continueWatching')}</AppText>
+          </View>
+          <View style={styles.cardCont}>
+            <VideoCard video={latestWatched.video} />
+            <View style={{ height: 5, backgroundColor: theme.card.border, borderRadius: 3, marginTop: 8, overflow: 'hidden' }}>
+              <View style={{ width: `${Math.min(100, Math.round((latestWatched.currentTime / Math.max(latestWatched.duration, 1)) * 100))}%`, height: '100%', backgroundColor: theme.text.brand }} />
+            </View>
+            <AppText variant="caption" style={{ color: theme.text.muted, marginTop: 4 }}>
+              {t('media.watchedProgress', { percent: Math.min(100, Math.round((latestWatched.currentTime / Math.max(latestWatched.duration, 1)) * 100)) })}
+            </AppText>
+          </View>
+        </View>
+      )}
+      <View style={[styles.section, { marginHorizontal: 16 }]}>
+        <AppText variant="caption" style={styles.clickableText} onPress={() => navigate(StackNames.MediaStack, { screen: ScreenNames.FavoriteVideos })}>
+          {t('media.viewFavorites')}
+        </AppText>
+      </View>
+    </>
+  );
+
   if (!isInternetConnected) {
     return (
-      <Screen>
+      <Screen scroll withBottomSafeArea={false}>
         <NetworkFail message={t('appMessages.netReqMedia')} />
+        {localMediaSections}
       </Screen>
     );
   }
@@ -122,6 +152,7 @@ export default function MediaDashboardScreen() {
         containerStyle={styles.searchBar}
         returnKeyType="search"
       />
+      {localMediaSections}
       {featuredVideos?.data && featuredVideos.data.length > 0 && (
         <Carousel
           style={styles.featuredContainer}
