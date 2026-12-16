@@ -1,12 +1,12 @@
-import { FlatList, RefreshControl, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppText, Screen } from '@/components/ui';
+import { AppIcon, AppText, Screen } from '@/components/ui';
 import useMediaData from '@/api/queries/useMediaData';
 import VideoCard from '../../components/VideoCard/VideoCard.comp';
 import { Carousel } from 'react-native-reanimated-carousel';
-import { useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 import makeStyles from './styles';
 import SpeakerCard from '../../components/SpeakerCard/SpeakerCard.comp';
 import ScreenNames from '@/navigation/ScreenNames';
@@ -27,7 +27,9 @@ export default function MediaDashboardScreen() {
   const [searchQuery, setSearchQuery] = React.useState('');
   const { isInternetConnected } = useAppStore();
   const history = useMediaLibraryStore(state => state.history);
-  const latestWatched = Object.values(history).sort((a, b) => b.lastPlayedAt - a.lastPlayedAt)[0];
+  const latestWatched = Object.values(history).sort(
+    (a, b) => b.lastPlayedAt - a.lastPlayedAt,
+  )[0];
 
   const { data, isError, isLoading, refetch, isRefetching } =
     useMediaDashboardQueries();
@@ -60,13 +62,22 @@ export default function MediaDashboardScreen() {
     title: string,
     data: any[],
     handleShowAll: () => void,
+    iconName: string,
   ) {
     return (
       <View style={styles.section}>
         <View style={styles.sectionHead}>
-          <AppText variant="subtitle" style={styles.sectionTitle}>
-            {title}
-          </AppText>
+          <View style={styles.sectionTileCont}>
+            <AppIcon
+              name={iconName}
+              size={spacing.xl}
+              color={theme.text.highlight}
+              as="Feather"
+            />
+            <AppText variant="subtitle" style={styles.sectionTitle}>
+              {title}
+            </AppText>
+          </View>
           <AppText
             variant="caption"
             style={styles.clickableText}
@@ -90,37 +101,72 @@ export default function MediaDashboardScreen() {
     );
   }
 
-  const localMediaSections = (
-    <>
-      {latestWatched && (
-        <View style={styles.section}>
-          <View style={styles.sectionHead}>
-            <AppText variant="subtitle" style={styles.sectionTitle}>{t('media.continueWatching')}</AppText>
-          </View>
-          <View style={styles.cardCont}>
-            <VideoCard video={latestWatched.video} />
-            <View style={{ height: 5, backgroundColor: theme.card.border, borderRadius: 3, marginTop: 8, overflow: 'hidden' }}>
-              <View style={{ width: `${Math.min(100, Math.round((latestWatched.currentTime / Math.max(latestWatched.duration, 1)) * 100))}%`, height: '100%', backgroundColor: theme.text.brand }} />
-            </View>
-            <AppText variant="caption" style={{ color: theme.text.muted, marginTop: 4 }}>
-              {t('media.watchedProgress', { percent: Math.min(100, Math.round((latestWatched.currentTime / Math.max(latestWatched.duration, 1)) * 100)) })}
-            </AppText>
-          </View>
-        </View>
-      )}
-      <View style={[styles.section, { marginHorizontal: 16 }]}>
-        <AppText variant="caption" style={styles.clickableText} onPress={() => navigate(StackNames.MediaStack, { screen: ScreenNames.FavoriteVideos })}>
-          {t('media.viewFavorites')}
+  const renderRightItem = (
+    <Pressable
+      onPress={() => {
+        navigate(StackNames.MediaStack, {
+          screen: ScreenNames.FavoriteVideos,
+        });
+      }}
+    >
+      <AppIcon name="heart" color={theme.text.primary} size={spacing.xxl} />
+    </Pressable>
+  );
+
+  const renderLeftItem = (
+    <Pressable
+      onPress={() => {
+        navigate(StackNames.MediaStack, {
+          screen: ScreenNames.VideosHistory,
+        });
+      }}
+    >
+      <AppIcon
+        name="history"
+        color={theme.text.primary}
+        size={spacing.xxl}
+        as="MaterialIcons"
+      />
+    </Pressable>
+  );
+
+  const renderSpeakersList = (
+    <View style={styles.section}>
+      <View style={styles.sectionHead}>
+        <AppText variant="subtitle" style={styles.sectionTitle}>
+          {t('media.featuredSpeakers')}
+        </AppText>
+        <AppText
+          variant="caption"
+          style={styles.clickableText}
+          onPress={() => {
+            navigate(StackNames.MediaStack, {
+              screen: ScreenNames.AllSpeakers,
+            });
+          }}
+        >
+          {t('common.seeAll')}
         </AppText>
       </View>
-    </>
+
+      <FlatList
+        data={featuredSpeakers?.data}
+        keyExtractor={speaker => speaker._id}
+        renderItem={({ item: speaker }) => (
+          <View style={styles.speakerCardCont}>
+            <SpeakerCard speaker={speaker} />
+          </View>
+        )}
+        horizontal
+        style={styles.listCont}
+      />
+    </View>
   );
 
   if (!isInternetConnected) {
     return (
       <Screen scroll withBottomSafeArea={false}>
         <NetworkFail message={t('appMessages.netReqMedia')} />
-        {localMediaSections}
       </Screen>
     );
   }
@@ -140,9 +186,13 @@ export default function MediaDashboardScreen() {
         />
       }
     >
-      <AppText variant="title" style={styles.screenTitle}>
-        {t('media.title')}
-      </AppText>
+      <View style={styles.headerCont}>
+        {renderRightItem}
+        <AppText variant="title" style={styles.screenTitle}>
+          {t('media.title')}
+        </AppText>
+        {renderLeftItem}
+      </View>
       <SearchInput
         value={searchQuery}
         onChangeText={setSearchQuery}
@@ -152,7 +202,6 @@ export default function MediaDashboardScreen() {
         containerStyle={styles.searchBar}
         returnKeyType="search"
       />
-      {localMediaSections}
       {featuredVideos?.data && featuredVideos.data.length > 0 && (
         <Carousel
           style={styles.featuredContainer}
@@ -167,36 +216,7 @@ export default function MediaDashboardScreen() {
         />
       )}
 
-      <View style={styles.section}>
-        <View style={styles.sectionHead}>
-          <AppText variant="subtitle" style={styles.sectionTitle}>
-            {t('media.featuredSpeakers')}
-          </AppText>
-          <AppText
-            variant="caption"
-            style={styles.clickableText}
-            onPress={() => {
-              navigate(StackNames.MediaStack, {
-                screen: ScreenNames.AllSpeakers,
-              });
-            }}
-          >
-            {t('common.seeAll')}
-          </AppText>
-        </View>
-
-        <FlatList
-          data={featuredSpeakers?.data}
-          keyExtractor={speaker => speaker._id}
-          renderItem={({ item: speaker }) => (
-            <View style={styles.speakerCardCont}>
-              <SpeakerCard speaker={speaker} />
-            </View>
-          )}
-          horizontal
-          style={styles.listCont}
-        />
-      </View>
+      {renderSpeakersList}
 
       {latestVideos?.data &&
         latestVideos.data.length > 0 &&
@@ -204,6 +224,7 @@ export default function MediaDashboardScreen() {
           t('media.latestVideos'),
           latestVideos.data,
           showLatestVideos,
+          'video',
         )}
 
       {mostViewedVideos?.data &&
@@ -212,6 +233,7 @@ export default function MediaDashboardScreen() {
           t('media.mostViewedVideos'),
           mostViewedVideos.data,
           showMostViewedVideos,
+          'trending-up',
         )}
 
       {isError && <AppText>Error loading latest videos</AppText>}

@@ -314,7 +314,8 @@
     "removeFavorite": "Remove from favorites",
     "viewFavorites": "View favorite videos",
     "continueWatching": "Continue watching",
-    "watchedProgress": "{{percent}}% watched"
+    "watchedProgress": "{{percent}}% watched",
+    "history": "Videos History"
   },
   "appMessages": {
     "networkRequired": "Network connection is required",

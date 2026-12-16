@@ -30,6 +30,7 @@ enum ScreenNames {
   TopVideos = 'topVideos',
   PlaylistDetails = 'playlistDetails',
   FavoriteVideos = 'favoriteVideos',
+  VideosHistory = 'videosHistory',
 }
 
 export default ScreenNames;

@@ -91,6 +91,8 @@ export default function DBBannerComponent() {
   const { getCurrentLocation } = useLocation();
   const { userAddress, prayerTimes, isRTL } = useAppStore();
 
+  console.log({ userAddress });
+
   const { data: hijriDateData } = useTodayHijriDate();
 
   const { hijri } = hijriDateData?.data ?? {};
@@ -232,12 +234,16 @@ export default function DBBannerComponent() {
           {userAddress && (
             <View>
               <AppText style={styles.cityName} numberOfLines={1}>
-                {(userAddress?.name || userAddress?.address?.neighbourhood) ??
+                {(userAddress?.name ||
+                  userAddress?.address?.commercial ||
+                  userAddress?.address?.neighbourhood) ??
                   ''}
               </AppText>
               <AppText style={styles.address} numberOfLines={1}>
-                {(userAddress && userAddress?.address?.city) ??
-                  userAddress?.name ??
+                {((userAddress && userAddress?.address?.city) ||
+                  (userAddress && userAddress?.address?.state) ||
+                  (userAddress && userAddress?.address?.country) ||
+                  userAddress?.name) ??
                   ''}
               </AppText>
             </View>

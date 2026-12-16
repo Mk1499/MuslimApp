@@ -7,11 +7,22 @@ export default (theme: AppTheme) =>
     container: {
       flex: 1,
     },
+    headerCont: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: spacing.md,
+    },
     featuredContainer: {
       height: 0.36 * SCREEN_HEIGHT,
     },
     section: {
       marginBottom: spacing.lg,
+    },
+    sectionTileCont: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
     },
     sectionTitle: {
       fontFamily: fontFamily.bold,
@@ -46,7 +57,7 @@ export default (theme: AppTheme) =>
       justifyContent: 'space-between',
       alignItems: 'center',
       marginHorizontal: spacing.md,
-      marginBottom: spacing.md,
+      marginVertical: spacing.md,
     },
     clickableText: {
       color: theme.accent.primary,

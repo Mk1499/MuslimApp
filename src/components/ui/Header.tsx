@@ -12,11 +12,17 @@ interface HeaderProps {
   showBackButton?: boolean;
   /** Title rendered in the center of the header. */
   title?: string;
+  /** Right item rendered in the header. */
+  rightItem?: React.ReactNode;
+  /** Left item rendered in the header. */
+  leftItem?: React.ReactNode;
 }
 
 export function Header({
   showBackButton = false,
   title,
+  rightItem,
+  leftItem,
 }: HeaderProps): React.JSX.Element {
   const navigation = useNavigation();
   const theme = useTheme();
@@ -26,6 +32,7 @@ export function Header({
     <View
       style={[styles.container, { backgroundColor: theme.background.primary }]}
     >
+      {leftItem}
       <AppText variant="subtitle" style={styles.title} numberOfLines={1}>
         {title}
       </AppText>
@@ -43,6 +50,7 @@ export function Header({
           />
         </AppTouchable>
       )}
+      {rightItem}
     </View>
   );
 }

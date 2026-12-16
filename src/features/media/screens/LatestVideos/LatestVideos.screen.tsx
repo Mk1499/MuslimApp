@@ -1,8 +1,8 @@
-import { View, FlatList } from 'react-native';
+import { View, FlatList, Pressable } from 'react-native';
 import React, { useEffect } from 'react';
 import useMediaData from '@/api/queries/useMediaData';
 import { useTranslation } from 'react-i18next';
-import { Screen } from '@/components/ui';
+import { AppIcon, AppText, Screen } from '@/components/ui';
 import VideoCard from '../../components/VideoCard/VideoCard.comp';
 import EmptyList from '@/components/common/EmptyList/EmptyList.comp';
 import { EVENTS, useAnalytics } from '@/hooks/useAnalytics';

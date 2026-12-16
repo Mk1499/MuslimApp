@@ -34,6 +34,8 @@ interface ScreenProps {
   withBGPattern?: boolean;
   refreshControl?: React.ReactElement<any>;
   stickyHeaderIndices?: number[];
+  rightItem?: React.ReactNode;
+  leftItem?: React.ReactNode;
 }
 
 export function Screen({
@@ -51,6 +53,8 @@ export function Screen({
   withBGPattern = true,
   refreshControl,
   stickyHeaderIndices,
+  rightItem,
+  leftItem,
 }: ScreenProps): React.JSX.Element {
   const theme = useTheme();
 
@@ -69,7 +73,12 @@ export function Screen({
         ]}
       />
       {(isInnerPage || screenTitle) && (
-        <Header showBackButton={isInnerPage} title={screenTitle} />
+        <Header
+          showBackButton={isInnerPage}
+          title={screenTitle}
+          rightItem={rightItem}
+          leftItem={leftItem}
+        />
       )}
       {scroll ? (
         <ScrollView
