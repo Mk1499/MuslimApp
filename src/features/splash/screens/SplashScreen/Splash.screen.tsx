@@ -7,25 +7,20 @@ import {
 import useLocation from '@/hooks/useLocation';
 import { useAppStore } from '@/store/useAppStore';
 import { useNavigation } from '@react-navigation/native';
-import React, { useRef, useState } from 'react';
-import { View, StyleSheet, Linking } from 'react-native';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { SplashAnimation } from '@/assets/animations';
 import moment from 'moment';
 import 'moment/locale/ar';
 import { isRTL } from '@/utils/constants';
 import { getPrayerTimes } from '@/api/prayerTimes';
-import AppImage from '@/components/ui/AppImage';
-import { LocationImage } from '@/assets/images';
-import { useTranslation } from 'react-i18next';
 import { fontFamily } from '@/theme';
 
 export default function SplashScreen() {
   const { getCurrentLocation } = useLocation();
   const { userLocation, userAddress, setPrayerTimes } = useAppStore();
   const { reset } = useNavigation();
-  const locationSheetRef = useRef<AppBottomSheetRef>(null);
-  const { t } = useTranslation();
 
   function navToHome() {
     reset({
@@ -36,16 +31,15 @@ export default function SplashScreen() {
 
   async function initApp() {
     moment.locale(isRTL ? 'ar' : 'en');
-    locationSheetRef.current?.present();
 
     if (!userLocation) {
       getCurrentLocation()
-        .then(() => {
-          navToHome();
-        })
+        .then(() => {})
         .catch(error => {
-          locationSheetRef.current?.present();
           console.error('Error getting current location:', error);
+        })
+        .finally(() => {
+          navToHome();
         });
     } else {
       const prayerTimesData = await getPrayerTimes(
@@ -71,45 +65,6 @@ export default function SplashScreen() {
           initApp();
         }}
       />
-
-      <AppBottomSheet
-        ref={locationSheetRef}
-        enableDismissOnClose={false}
-        enablePanDownToClose={false}
-      >
-        <View style={styles.bottomSheetContent}>
-          <AppImage source={LocationImage} style={styles.bottomSheetImage} />
-          <AppText style={styles.sheetTitle}>
-            {t('common.locationPermission')}
-          </AppText>
-          <AppText style={styles.sheetDescription}>
-            {t('common.locationPermissionDescription')}
-          </AppText>
-        </View>
-        <View style={styles.buttonsCont}>
-          <AppTouchable
-            onPress={() => {
-              locationSheetRef.current?.dismiss();
-              Linking.openSettings();
-            }}
-          >
-            <AppText style={styles.btnText}>
-              {t('common.allowLocation')}
-            </AppText>
-          </AppTouchable>
-
-          <AppTouchable
-            onPress={() => {
-              locationSheetRef.current?.dismiss();
-            }}
-            variant="secondary"
-          >
-            <AppText style={styles.btnText}>
-              {t('common.allowLocationLater')}
-            </AppText>
-          </AppTouchable>
-        </View>
-      </AppBottomSheet>
     </View>
   );
 }
