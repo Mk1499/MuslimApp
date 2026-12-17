@@ -16,6 +16,7 @@ import {
   getPlaylist,
   getCategories,
   getCategoryVideos,
+  getSubCategories,
 } from '@/api/funcs/media';
 
 export default function useMediaData() {
@@ -105,7 +106,7 @@ export default function useMediaData() {
   const useAllCategriesQuery = () =>
     useInfiniteQuery({
       queryKey: ['all-categories'],
-      queryFn: ({ pageParam = 1 }) => getCategories(pageParam, 5),
+      queryFn: ({ pageParam = 1 }) => getCategories(pageParam, 20),
       getNextPageParam: lastPage => {
         const { page, totalPages } = lastPage.pagination ?? {};
         return page && totalPages && page < totalPages ? page + 1 : undefined;
@@ -249,6 +250,24 @@ export default function useMediaData() {
       staleTime: 1000 * 60 * 2, // 2 minutes
     });
 
+  const useSubCategoriesQuery = (categoryId: string) =>
+    useInfiniteQuery({
+      queryKey: ['sub-categories', categoryId],
+      queryFn: ({ pageParam = 1 }) =>
+        getSubCategories(categoryId, pageParam, 10),
+      getNextPageParam: (lastPage, _allPages, lastPageParam) => {
+        const { page, totalPages } = lastPage.pagination ?? {};
+        if (page && totalPages) {
+          return page < totalPages ? page + 1 : undefined;
+        }
+        const resultCount = lastPage.data?.length ?? 0;
+        return resultCount >= 10 ? Number(lastPageParam) + 1 : undefined;
+      },
+      initialPageParam: 1,
+      enabled: !!categoryId,
+      staleTime: 1000 * 60 * 2, // 2 minutes
+    });
+
   return {
     useGetFeaturedSpeakersQuery,
     useAllSpeakersQuery,
@@ -266,5 +285,6 @@ export default function useMediaData() {
     useMostViewedVideosQuery,
     useAllCategriesQuery,
     useCategoryVideosQuery,
+    useSubCategoriesQuery,
   };
 }

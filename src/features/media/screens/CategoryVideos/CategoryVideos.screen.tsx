@@ -1,5 +1,5 @@
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { AppText, Screen } from '@/components/ui';
+import { Screen } from '@/components/ui';
 import React from 'react';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import ScreenNames from '@/navigation/ScreenNames';
@@ -14,7 +14,7 @@ export default function CategoryVideosScreen() {
   const { categoryId, categoryName } = params;
 
   const { useCategoryVideosQuery } = useMediaData();
-  const { data, isLoading, isError, hasNextPage, fetchNextPage, error } =
+  const { data, isLoading, hasNextPage, fetchNextPage } =
     useCategoryVideosQuery(categoryId);
 
   return (

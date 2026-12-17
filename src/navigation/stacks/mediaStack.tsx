@@ -15,6 +15,7 @@ import FavoriteVideos from '@/features/media/screens/FavoriteVideos/FavoriteVide
 import VideosHistory from '@/features/media/screens/VideosHistory/VideosHistory.screen';
 import AllCategoriesScreen from '@/features/media/screens/AllCategories/AllCategories.screen';
 import CategoryVideosScreen from '@/features/media/screens/CategoryVideos/CategoryVideos.screen';
+import SubCategoriesScreen from '@/features/media/screens/SubCategories/SubCategories.screen';
 
 const Stack = createNativeStackNavigator<MediaStackParamList>();
 
@@ -59,6 +60,10 @@ export default function MediaStack() {
         name={ScreenNames.CategoryVideos}
         component={CategoryVideosScreen}
       />
+      <Stack.Screen
+        name={ScreenNames.SubCategories}
+        component={SubCategoriesScreen}
+      />
     </Stack.Navigator>
   );
 }
@@ -81,4 +86,5 @@ export type MediaStackParamList = {
   [ScreenNames.VideosHistory]: undefined;
   [ScreenNames.AllCategories]: undefined;
   [ScreenNames.CategoryVideos]: { categoryId: string; categoryName?: string };
+  [ScreenNames.SubCategories]: { categoryId: string; categoryName?: string };
 };

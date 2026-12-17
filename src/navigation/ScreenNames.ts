@@ -33,6 +33,7 @@ enum ScreenNames {
   VideosHistory = 'videosHistory',
   AllCategories = 'allCategories',
   CategoryVideos = 'categoryVideos',
+  SubCategories = 'subCategories',
 }
 
 export default ScreenNames;

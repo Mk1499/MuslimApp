@@ -28,6 +28,14 @@ export default function CategoryCard({
           categoryName: name,
         },
       });
+    } else {
+      navigate(StackNames.MediaStack, {
+        screen: ScreenNames.SubCategories,
+        params: {
+          categoryId: category._id,
+          categoryName: name,
+        },
+      });
     }
   };
 
