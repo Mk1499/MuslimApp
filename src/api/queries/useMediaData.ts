@@ -14,6 +14,8 @@ import {
   searchVideos,
   getSpeakerPlaylists,
   getPlaylist,
+  getCategories,
+  getCategoryVideos,
 } from '@/api/funcs/media';
 
 export default function useMediaData() {
@@ -36,6 +38,10 @@ export default function useMediaData() {
           queryKey: ['featured-speakers'],
           queryFn: () => getFeaturedSpeakers(),
         },
+        {
+          queryKey: ['latest-categories'],
+          queryFn: () => getCategories(1, 5),
+        },
       ],
       combine: results => ({
         data: {
@@ -43,6 +49,7 @@ export default function useMediaData() {
           featuredVideos: results[1]?.data,
           mostViewedVideos: results[2]?.data,
           featuredSpeakers: results[3]?.data,
+          latestCategories: results[4]?.data,
         },
         isLoading: results.some(result => result.isLoading),
         isError: results.some(result => result.isError),
@@ -87,6 +94,18 @@ export default function useMediaData() {
     useInfiniteQuery({
       queryKey: ['all-speakers'],
       queryFn: ({ pageParam = 1 }) => getAllSpeakers(pageParam),
+      getNextPageParam: lastPage => {
+        const { page, totalPages } = lastPage.pagination ?? {};
+        return page && totalPages && page < totalPages ? page + 1 : undefined;
+      },
+      initialPageParam: 1,
+      staleTime: 1000 * 60 * 5,
+    });
+
+  const useAllCategriesQuery = () =>
+    useInfiniteQuery({
+      queryKey: ['all-categories'],
+      queryFn: ({ pageParam = 1 }) => getCategories(pageParam, 5),
       getNextPageParam: lastPage => {
         const { page, totalPages } = lastPage.pagination ?? {};
         return page && totalPages && page < totalPages ? page + 1 : undefined;
@@ -212,6 +231,24 @@ export default function useMediaData() {
       staleTime: 1000 * 60 * 2, // 2 minutes
     });
 
+  const useCategoryVideosQuery = (categoryId: string) =>
+    useInfiniteQuery({
+      queryKey: ['category-videos', categoryId],
+      queryFn: ({ pageParam = 1 }) =>
+        getCategoryVideos(categoryId, pageParam, 10),
+      getNextPageParam: (lastPage, _allPages, lastPageParam) => {
+        const { page, totalPages } = lastPage.pagination ?? {};
+        if (page && totalPages) {
+          return page < totalPages ? page + 1 : undefined;
+        }
+        const resultCount = lastPage.data?.length ?? 0;
+        return resultCount >= 10 ? Number(lastPageParam) + 1 : undefined;
+      },
+      initialPageParam: 1,
+      enabled: !!categoryId,
+      staleTime: 1000 * 60 * 2, // 2 minutes
+    });
+
   return {
     useGetFeaturedSpeakersQuery,
     useAllSpeakersQuery,
@@ -227,5 +264,7 @@ export default function useMediaData() {
     useSearchVideos,
     useLatestVideosQuery,
     useMostViewedVideosQuery,
+    useAllCategriesQuery,
+    useCategoryVideosQuery,
   };
 }

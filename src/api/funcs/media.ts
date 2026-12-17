@@ -1,5 +1,10 @@
 import { mediaClient } from '@/api/APIClients';
-import { Video, VideoPlaylist, VideoSpeaker } from '@/types/media.types';
+import {
+  Video,
+  VideoCategory,
+  VideoPlaylist,
+  VideoSpeaker,
+} from '@/types/media.types';
 
 type GetLatestVideosResponse = {
   data: Video[];
@@ -13,6 +18,16 @@ type GetLatestVideosResponse = {
 
 type GetFeaturedSpeakersResponse = {
   data: VideoSpeaker[];
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+};
+
+type GetCategoriesResponse = {
+  data: VideoCategory[];
   pagination?: {
     page: number;
     limit: number;
@@ -184,6 +199,42 @@ export async function searchVideos(
     `/search/videos?query=${encodeURIComponent(
       query,
     )}&page=${page}&limit=${limit}`,
+  );
+  return response.data;
+}
+
+// categories
+export async function getCategories(
+  page: number,
+  limit = 24,
+): Promise<GetCategoriesResponse> {
+  const response = await mediaClient.get<GetCategoriesResponse>(
+    `/categories/main?page=${page}&limit=${limit}`,
+  );
+  return response.data;
+}
+
+export async function getSubCategories(
+  parentId: string,
+  page: number,
+  limit = 24,
+): Promise<GetCategoriesResponse> {
+  const response = await mediaClient.get<GetCategoriesResponse>(
+    `/categories/${encodeURIComponent(
+      parentId,
+    )}/subcategories?&page=${page}&limit=${limit}`,
+  );
+  return response.data;
+}
+
+export async function getCategoryVideos(
+  categoryId: string,
+  page: number,
+  limit = 10,
+): Promise<GetLatestVideosResponse> {
+  console.log({ categoryId, page, limit });
+  const response = await mediaClient.get<GetLatestVideosResponse>(
+    `/videos/published?category=${categoryId}&page=${page}&limit=${limit}`,
   );
   return response.data;
 }

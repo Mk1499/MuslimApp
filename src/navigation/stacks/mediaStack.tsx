@@ -1,7 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import ScreenNames from '../ScreenNames';
 import MediaDashboard from '@/features/media/screens/MediaDasboard/MediaDashboard.screen';
-import { Surah } from '@/types/surah';
 import SpeakerProfile from '@/features/media/screens/SpeakerProfile/SpeakerProfile.screen';
 import { VideoSpeaker } from '@/types/media.types';
 import VideoDetails from '@/features/media/screens/VideoDetails/VideoDetails.screen';
@@ -14,6 +13,8 @@ import PlaylistDetails from '@/features/media/screens/PlaylistDetails/PlaylistDe
 import { VideoPlaylist } from '@/types/media.types';
 import FavoriteVideos from '@/features/media/screens/FavoriteVideos/FavoriteVideos.screen';
 import VideosHistory from '@/features/media/screens/VideosHistory/VideosHistory.screen';
+import AllCategoriesScreen from '@/features/media/screens/AllCategories/AllCategories.screen';
+import CategoryVideosScreen from '@/features/media/screens/CategoryVideos/CategoryVideos.screen';
 
 const Stack = createNativeStackNavigator<MediaStackParamList>();
 
@@ -49,6 +50,15 @@ export default function MediaStack() {
         name={ScreenNames.VideosHistory}
         component={VideosHistory}
       />
+      <Stack.Screen
+        name={ScreenNames.AllCategories}
+        component={AllCategoriesScreen}
+      />
+
+      <Stack.Screen
+        name={ScreenNames.CategoryVideos}
+        component={CategoryVideosScreen}
+      />
     </Stack.Navigator>
   );
 }
@@ -69,4 +79,6 @@ export type MediaStackParamList = {
   };
   [ScreenNames.FavoriteVideos]: undefined;
   [ScreenNames.VideosHistory]: undefined;
+  [ScreenNames.AllCategories]: undefined;
+  [ScreenNames.CategoryVideos]: { categoryId: string; categoryName?: string };
 };

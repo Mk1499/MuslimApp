@@ -79,4 +79,10 @@ export default (theme: AppTheme) =>
       textAlign: 'center',
       marginVertical: spacing.xl,
     },
+    catsList: {
+      paddingHorizontal: spacing.md,
+    },
+    categoryCardCont: {
+      marginEnd: spacing.sm,
+    },
   });

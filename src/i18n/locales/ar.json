@@ -315,7 +315,10 @@
     "viewFavorites": "عرض الفيديوهات المفضلة",
     "continueWatching": "متابعة المشاهدة",
     "watchedProgress": "تمت مشاهدة {{percent}}٪",
-    "history": "سجل المشاهدات"
+    "history": "سجل المشاهدات",
+    "categories": "الفئات",
+    "allCategories": "جميع الفئات",
+    "noCategoriesFound": "لم يتم العثور على فئات."
   },
   "appMessages": {
     "networkRequired": "مطلوب اتصال بالإنترنت",

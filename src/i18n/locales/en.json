@@ -315,7 +315,10 @@
     "viewFavorites": "View favorite videos",
     "continueWatching": "Continue watching",
     "watchedProgress": "{{percent}}% watched",
-    "history": "Videos History"
+    "history": "Videos History",
+    "categories": "Categories",
+    "allCategories": "All Categories",
+    "noCategoriesFound": "No categories found."
   },
   "appMessages": {
     "networkRequired": "Network connection is required",

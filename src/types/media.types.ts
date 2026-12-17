@@ -9,6 +9,11 @@ export type VideoCategory = {
   __v: number;
   nameAr: string;
   nameEn: string;
+  parentCategoryId?: string;
+  parentCategory?: VideoCategory;
+  hasChildren?: boolean;
+  bgImg?: string;
+  bgColor?: string;
 };
 
 export type VideoSpeaker = {

@@ -16,12 +16,13 @@ import SearchInput from '@/components/common/SearchInput/SearchInput.comp';
 import { useAppStore } from '@/store/useAppStore';
 import NetworkFail from '@/components/common/NetworkFail/NetworkFail.comp';
 import { useMediaLibraryStore } from '@/store/useMediaLibraryStore';
+import CategoryCard from '../../components/CategoryCard/CategoryCard.comp';
 
 export default function MediaDashboardScreen() {
   const theme = useTheme();
   const styles = makeStyles(theme);
   const { t } = useTranslation();
-  const { useMediaDashboardQueries } = useMediaData();
+  const { useMediaDashboardQueries, useAllCategriesQuery } = useMediaData();
   const { navigate } =
     useNavigation<NavigationProp<RootStackParamList, StackNames.MediaStack>>();
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -33,8 +34,13 @@ export default function MediaDashboardScreen() {
 
   const { data, isError, isLoading, refetch, isRefetching } =
     useMediaDashboardQueries();
-  const { latestVideos, featuredVideos, mostViewedVideos, featuredSpeakers } =
-    data ?? {};
+  const {
+    latestVideos,
+    featuredVideos,
+    mostViewedVideos,
+    featuredSpeakers,
+    latestCategories,
+  } = data ?? {};
 
   const submitSearch = () => {
     const query = searchQuery.trim();
@@ -163,6 +169,48 @@ export default function MediaDashboardScreen() {
     </View>
   );
 
+  const renderCategories = (
+    <View style={styles.section}>
+      <View style={styles.sectionHead}>
+        <View style={styles.sectionTileCont}>
+          <AppIcon
+            name={'folder-video'}
+            size={spacing.xl}
+            color={theme.text.highlight}
+            as="Entypo"
+          />
+          <AppText variant="subtitle" style={styles.sectionTitle}>
+            {t('media.categories')}
+          </AppText>
+        </View>
+        <AppText
+          variant="caption"
+          style={styles.clickableText}
+          onPress={() => {
+            navigate(StackNames.MediaStack, {
+              screen: ScreenNames.AllCategories,
+            });
+          }}
+        >
+          {t('common.seeAll')}
+        </AppText>
+      </View>
+
+      <FlatList
+        contentContainerStyle={styles.catsList}
+        data={latestCategories?.data}
+        keyExtractor={category => category._id}
+        renderItem={({ item: category }) => (
+          <View style={styles.categoryCardCont}>
+            <CategoryCard category={category} />
+          </View>
+        )}
+        horizontal
+        style={styles.listCont}
+      />
+    </View>
+  );
+
   if (!isInternetConnected) {
     return (
       <Screen scroll withBottomSafeArea={false}>
@@ -226,6 +274,8 @@ export default function MediaDashboardScreen() {
           showLatestVideos,
           'video',
         )}
+
+      {renderCategories}
 
       {mostViewedVideos?.data &&
         mostViewedVideos.data.length > 0 &&
